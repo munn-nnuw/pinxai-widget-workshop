@@ -20,6 +20,8 @@
   h1,h2{font-family:Georgia,"Hiragino Mincho ProN","Yu Mincho",serif;line-height:1.25}
   h1{font-size:clamp(2.5rem,8vw,4.7rem);margin:.2rem 0 .7rem;font-weight:600;letter-spacing:.08em}
   .intro p{margin:.3rem 0 0;color:#d1ddee}
+  .intro .credit{display:flex;align-items:center;flex-wrap:wrap;gap:.25rem .55rem;margin-top:.75rem;font-size:.9rem}
+  .credit img{border-radius:50%;object-fit:cover}
   .demo{background:#fff;border:1px solid var(--line);border-radius:1rem;padding:clamp(.65rem,2vw,1.25rem);position:relative;margin-top:-1.45rem}
   h2{font-size:clamp(1.42rem,3vw,1.9rem);margin:0 0 .65rem}
   .demo h2{margin-left:.4rem}
@@ -44,7 +46,7 @@
   code{overflow-wrap:anywhere}
   .copy-status{position:fixed;bottom:.75rem;right:.75rem;max-width:min(90vw,24rem);background:var(--navy);color:white;padding:.5rem .8rem;border-radius:.45rem}
   .copy-status:empty{display:none}
-  footer{padding:1.5rem 0 2rem}
+  footer{display:flex;flex-wrap:wrap;gap:.4rem 1rem;padding:1.5rem 0 2rem}
   @media(max-width:680px){.demo-layout{grid-template-columns:minmax(0,1fr)}.wrap{width:calc(100% - 1rem)}.top .wrap,.body-section{padding-inline:.6rem}}
 </style>
 <script defer src="./demo.js"></script>
@@ -56,6 +58,11 @@
     <div class="intro">
       <h1>時の羅針盤</h1>
       <p>作中の日時を表示し、進めたい期間から到達日時を計算するウィジェットです。</p>
+      <p class="credit">
+        <img src="../munmun-avatar.jpg" alt="" width="28" height="28">
+        <span>ウィジェット制作</span>
+        <a href="https://pinxai.com/user/187549">むんむんP <span aria-hidden="true">↗</span></a>
+      </p>
     </div>
   </div>
 </header>
@@ -417,7 +424,10 @@ whenは本文で確定した作中日時。形式は「王国歴100年 芽吹き
     <p>公開版 v1.0。『今夜、私が頂く冒険者は⋯』用の「時の羅針盤」を、単独で使える作例にまとめたものです。</p>
 <p>コードとプロンプトは、ご自身の作品へ組み込んだり改変したり、ウィジェット開発の参考としてAIに読ませたりできます。作品紹介などでこのページをご紹介いただけると嬉しいです。紹介やリンクは任意です。</p>
   </section>
-  <footer><a href="../">ウィジェット相談室トップへ戻る</a></footer>
+  <footer>
+    <a href="../">ウィジェット相談室トップへ戻る</a>
+    <a href="../#about">管理人について</a>
+  </footer>
 </main>
 <p id="copy-status" class="copy-status" role="status"></p>
 </body>
