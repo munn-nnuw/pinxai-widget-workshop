@@ -87,7 +87,25 @@
     .references { padding-left: 1.4rem; margin: 0 0 .75rem; }
     .references li + li { margin-top: .6rem; }
     .sample-credit { color: var(--muted); font-size: .9rem; }
-    footer { margin-top: 1.7rem; padding-top: .85rem; border-top: 1px solid var(--line); font-size: .9rem; }
+    #about { scroll-margin-top: 1rem; }
+    .profile {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: .85rem;
+      align-items: start;
+      padding: clamp(.9rem, 4vw, 1.25rem);
+      border: 1px solid var(--line);
+      border-radius: .9rem;
+      background: #fff;
+    }
+    .profile img { width: 3.75rem; height: 3.75rem; border-radius: 50%; object-fit: cover; }
+    .profile-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .6rem; }
+    .profile-name span { color: var(--muted); font-size: .85rem; }
+    .profile-bio { margin-top: .2rem; color: var(--muted); }
+    .profile a { display: inline-block; margin-top: .45rem; font-size: .9rem; font-weight: 700; }
+    @media (max-width: 25rem) {
+      .profile img { width: 3rem; height: 3rem; }
+    }
   </style>
 </head>
 <body>
@@ -1461,7 +1479,17 @@ AIが回答時にサンプルを参照する利用（可／不可／条件付き
       </ul>
       <a href="https://raw.githubusercontent.com/munn-nnuw/widget-reference/refs/heads/main/index.txt">GitHubの公開資料索引</a>
     </section>
-    <footer><a href="./#about">管理人について</a></footer>
+    <section id="about" aria-labelledby="about-title">
+      <h2 id="about-title">相談室について</h2>
+      <div class="profile">
+        <img src="./munmun-avatar.jpg" alt="" width="60" height="60" loading="lazy">
+        <div>
+          <p class="profile-name"><strong>むんむんP</strong><span>相談室の管理人</span></p>
+          <p class="profile-bio">『すくすくスイムスクール』『秘密のマスカレード』の作者です。作品づくりで生まれたウィジェットや作例を共有しています。</p>
+          <a href="https://pinxai.com/user/187549">Pinxaiのマイページを見る <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </section>
   </main>
   <script>
     function openLinkedSample() {
