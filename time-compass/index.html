@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="作中の日時を表示し、指定した期間の先を計算するPinxaiウィジェット。ブラウザデモと登録原稿を掲載。">
+<title>時の羅針盤｜Pinxai ウィジェット相談室</title>
+<style>
+  :root{color-scheme:light;--ink:#17263b;--muted:#526276;--line:#d7dce5;--paper:#f6f7fa;--navy:#16253b;--gold:#dab577}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.7 system-ui,-apple-system,sans-serif}
+  a{color:#335e97;text-underline-offset:.2em}
+  a:focus-visible,button:focus-visible{outline:2px solid #4a80bd;outline-offset:3px}
+  .wrap{width:min(100% - 2rem,67rem);margin-inline:auto}
+  .top{background:var(--navy);color:#eef4ff;padding:1rem 0 3rem}
+  .top a{color:#d4e4ff}
+  .brand{display:inline-block;font-size:.9rem}
+  .intro{padding-top:1.3rem}
+  h1,h2{font-family:Georgia,"Hiragino Mincho ProN","Yu Mincho",serif;line-height:1.25}
+  h1{font-size:clamp(2.5rem,8vw,4.7rem);margin:.2rem 0 .7rem;font-weight:600;letter-spacing:.08em}
+  .intro p{margin:.3rem 0 0;color:#d1ddee}
+  .demo{background:#fff;border:1px solid var(--line);border-radius:1rem;padding:clamp(.65rem,2vw,1.25rem);position:relative;margin-top:-1.45rem}
+  h2{font-size:clamp(1.42rem,3vw,1.9rem);margin:0 0 .65rem}
+  .demo h2{margin-left:.4rem}
+  .demo-note{color:var(--muted);margin:.25rem .4rem 1rem}
+  .demo-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:1rem;align-items:start}
+  .draft-panel{min-width:0;background:#f0f3f8;border:1px solid var(--line);border-radius:.65rem;padding:1rem}
+  .draft-panel label{display:block;font-weight:700;margin-bottom:.45rem}
+  .draft-panel textarea{width:100%;background:white;border:1px solid #aab6c6;border-radius:.45rem;padding:.6rem;resize:vertical;font:inherit;color:var(--ink)}
+  .light-button{font:inherit;font-size:.9rem;background:white;color:var(--ink);border:1px solid #aab6c6;border-radius:.45rem;cursor:pointer;padding:.35rem .7rem}
+  .light-button:hover{background:#ebf1f9}
+  .body-section{padding:2rem 0;border-bottom:1px solid var(--line)}
+  .body-section p,.body-section li{max-width:46rem}
+  .body-section p:first-of-type{margin-top:.4rem}
+  .field{margin:1rem 0}
+  .field-bar{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:.5rem;margin-bottom:.4rem}
+  .field h3{font-size:1.05rem;margin:0}
+  .field pre{max-height:16rem;overflow:auto;background:#18283e;color:#edf3fd;padding:.85rem;border-radius:.6rem;white-space:pre-wrap;overflow-wrap:anywhere;font: .88rem/1.6 ui-monospace,SFMono-Regular,monospace;margin:0}
+  .field p{margin:.55rem 0 0;color:var(--muted)}
+  .field p+p{margin-top:.25rem}
+  details{border:1px solid var(--line);background:white;border-radius:.65rem;padding:.7rem 1rem}
+  summary{font-weight:700;cursor:pointer}
+  code{overflow-wrap:anywhere}
+  .copy-status{position:fixed;bottom:.75rem;right:.75rem;max-width:min(90vw,24rem);background:var(--navy);color:white;padding:.5rem .8rem;border-radius:.45rem}
+  .copy-status:empty{display:none}
+  footer{padding:1.5rem 0 2rem}
+  @media(max-width:680px){.demo-layout{grid-template-columns:minmax(0,1fr)}.wrap{width:calc(100% - 1rem)}.top .wrap,.body-section{padding-inline:.6rem}}
+</style>
+<script defer src="./demo.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../">Pinxai ウィジェット相談室トップへ</a>
+    <div class="intro">
+      <h1>時の羅針盤</h1>
+      <p>作中の日時を表示し、進めたい期間から到達日時を計算するウィジェットです。</p>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="demo" aria-labelledby="demo-heading">
+    <h2 id="demo-heading">羅針盤を試す</h2>
+    <p class="demo-note">「100日」や「次の朝へ」で針が動きます。「下書きに入れる」で、Pinxaiに渡す文を確認できます。ここでは入力欄への挿入を模擬します。</p>
+    <div id="compass-demo"><p class="demo-note">デモを読み込んでいます。</p></div>
+    <noscript><p>デモを操作するにはJavaScriptを有効にしてください。登録原稿と組み込み手順は下にあります。</p></noscript>
+  </section>
+  <section class="body-section" aria-labelledby="mechanism">
+    <h2 id="mechanism">仕組み</h2>
+    <p>短針は作中の1日、長針は作中の1年で一周します。「次の刻へ」「半日進める」「次の朝へ」「次の夜へ」、または日数を選ぶと、針と「指定先」が到達日時を示します。</p>
+<p>ウィジェットが日数や月またぎを計算し、基準日時と到達日時を文章にして入力欄に追加します。プレイヤーの送信後、チャットAIが場面を進め、確定した日時を次のタグに書きます。デモの操作は、作中日時を変更する処理を模擬しません。</p>
+  </section>
+  <section class="body-section" aria-labelledby="install">
+    <h2 id="install">自分の作品に組み込む</h2>
+    <p><a href="./integration.html">AIに渡せる資料の全文を開く</a>。各欄の原稿と組み込みの注意点を一つにまとめています。</p>
+    <p>作品編集の「ウィジェット」で、新規の表示名を「時の羅針盤」、関数名を TimeCompass にします。通常の各返答に表示したい場合は、常時有効枠が空いていることを確かめてオンにします。</p>
+<p>すでに常時有効のウィジェットがある作品では、作品の状態表示を維持しながら、必要な場面だけ条件付きで出すか、既存ウィジェットへ時計を組み込みます。条件付きにする場合は、登録した起動語とAI用プロンプトのタグ出力条件をそろえます。</p>
+<p>下のコード・AI用プロンプト・プレビュー用タグをそれぞれ貼ります。暦ルールは、作品のストーリー設定・情報か、その場面でAIが参照するテキストロアに置きます。初回から表示したい場合は、作品で確定した初期日時のタグをイントロへ置き、最初の通常返答のタグ出力も確認します。</p>
+    <details class="field"><summary>コード（17,560字）</summary>
+  <div class="field-bar"><h3>貼り付け用全文</h3><button class="light-button" type="button" data-copy="widget-code" data-label="コード">コピー</button></div>
+  <pre tabindex="0"><code id="widget-code">/* 時の羅針盤 公開版 v1.0 — AIが確定した作中日時を when に渡す。 */
+const DC_MONTHS=['芽吹き','花咲き','夏空','実り','紅葉','深雪'];
+const DC_PHASES=['目覚め','陽盛り','夕映え','宵','星灯り','静夜'];
+const DC_MONTH_SYMBOLS=['🌱','🌸','🌻','🌾','🍂','❄'];
+const DC_MONTH_COLORS=['#2d4937','#603e51','#68532b','#62482e','#643c35','#304859'];
+const DC_MONTH_INK=['#d6ebd0','#f7dbe5','#f5e3ab','#f2d6aa','#f6d3c0','#d2e8f3'];
+const DC_PHASE_COLORS=['#c79c67','#d3b976','#a96b5b','#624c73','#354867','#22304b'];
+const DC_PHASE_INK=['#2f2518','#302817','#ffede2','#f2e3f5','#e5eeff','#e0e8f7'];
+
+function dcCalendar(raw){
+  if(typeof raw!=='string')return null;
+  const m=raw.trim().match(/^王国歴([1-9]\d{0,5})年\s+(芽吹き|花咲き|夏空|実り|紅葉|深雪)の月([1-9]|[12]\d|30)日\s+(0\d|1[01]):([0-5]\d)$/);
+  if(!m||Number(m[5])%5!==0)return null;
+  const year=Number(m[1]),month=DC_MONTHS.indexOf(m[2]),day=Number(m[3]);
+  const minute=Number(m[4])*60+Number(m[5]);
+  const phase=Math.floor(minute/120),half=minute%120&lt;60?'前半':'後半';
+  return {year,month,day,minute,phase,half,
+    label:`${DC_MONTHS[month]}の月${day}日　${DC_PHASES[phase]}の刻〈${half}〉`,
+    dayAngle:minute/720*360,
+    yearAngle:((month*30+day-1)+minute/720)/180*360};
+}
+
+const dcCalendarTotal=d=&gt;((d.year-1)*180+d.month*30+d.day-1)*720+d.minute;
+function dcCalendarFromTotal(total){
+  if(!Number.isSafeInteger(total)||total&lt;0)return null;
+  const year=Math.floor(total/129600)+1;
+  if(year&gt;999999)return null;
+  const dayOfYear=Math.floor(total%129600/720),minute=total%720;
+  return dcCalendar(`王国歴${year}年 ${DC_MONTHS[Math.floor(dayOfYear/30)]}の月${dayOfYear%30+1}日 ${String(Math.floor(minute/60)).padStart(2,'0')}:${String(minute%60).padStart(2,'0')}`);
+}
+function dcTimeTarget(date,choice,days){
+  if(!date)return null;
+  const now=dcCalendarTotal(date);
+  let next;
+  if(choice==='days'){
+    if(!Number.isSafeInteger(days)||days&lt;1||days&gt;99999)return null;
+    next=now+days*720;
+  }else if(choice==='halfday')next=now+360;
+  else if(choice==='nextphase')next=(Math.floor(now/120)+1)*120;
+  else if(choice==='morning')next=(Math.floor(now/720)+1)*720;
+  else if(choice==='night'){
+    next=Math.floor(now/720)*720+360;
+    if(next&lt;=now)next+=720;
+  }else return null;
+  return dcCalendarFromTotal(next);
+}
+const dcNumericDate=d=&gt;`王国歴${d.year}年 ${DC_MONTHS[d.month]}の月${d.day}日 ${String(Math.floor(d.minute/60)).padStart(2,'0')}:${String(d.minute%60).padStart(2,'0')}`;
+function dcTimeDraft(date,choice,days){
+  const next=dcTimeTarget(date,choice,days);
+  if(!next)return '';
+  const amount={days:`${days}日間を経過させ、`,halfday:'半日を経過させ、',nextphase:'次の刻の始まりに当たる',morning:'次の朝（目覚めの刻の始まり）に当たる',night:'次の夜（宵の刻の始まり）に当たる'}[choice];
+  return `作中日時「${dcNumericDate(date)}」から、${amount}「${dcNumericDate(next)}」まで時間を進める。現在日時が基準と異なる場合は、日時を変えずに知らせる。`;
+}
+
+const DC_CLOCK_CSS=`
+.tc-widget{--fg:#e7effa;--sub:#bacbdd;--edge:#3c506c;--accent:#284663;color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+.tc-widget .dc-btn{border:1px solid var(--edge);border-radius:7px;background:#1d2e49;color:var(--fg);padding:8px;font:inherit;cursor:pointer}
+.tc-widget .dc-btn:hover:not(:disabled){border-color:#cbaa73}
+.tc-widget .dc-btn:disabled{opacity:.55;cursor:default}
+.tc-widget :focus-visible{outline:2px solid #e2bd72;outline-offset:2px}
+.tc-widget-status{margin:.5rem 0 0;background:#121d31;border-radius:7px;padding:.55rem .8rem;font-size:.875rem}
+.tc-widget-status:empty{display:none}
+.dc-calendar{--clock-bg:#121d31;--clock-fg:#e7effa;--clock-edge:#3c506c;background:var(--clock-bg);border-radius:9px;padding:12px 8px;color:var(--clock-fg)}
+.dc-calendar-year{text-align:center;letter-spacing:.12em;font:500 23px/1.5 serif;font-variant-numeric:tabular-nums}
+.dc-calendar-title{text-align:center;font:500 20px/1.5 serif;margin:0}
+.dc-calendar-now{text-align:center;font-size:13px;margin:4px 0 12px!important;overflow-wrap:anywhere}
+.dc-calendar-workspace{margin-top:8px}
+.dc-calendar-dial{width:100%;max-width:400px;margin:4px auto 0}
+.dc-calendar-stage{position:relative;--dock-overlap:60px;--dock-side:110px}
+.dc-calendar-svg{display:block;width:100%;height:auto}
+.dc-calendar-svg text{font-family:serif;text-anchor:middle;dominant-baseline:central;font-weight:500}
+.dc-calendar-legend{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 18px;font-size:12px;color:var(--sub);margin:8px 0}
+.dc-calendar-legend span{display:inline-flex;align-items:center;gap:7px}
+.dc-calendar-key{display:inline-block;width:20px;height:3px;background:#e2bd72}
+.dc-calendar-key-day{width:14px;height:5px;background:#8fc4f2}
+.dc-calendar-preview{text-align:center;font-size:12px;color:var(--sub);margin:3px 0!important}
+.dc-time-form{margin:0}
+.dc-time-daybar{display:grid;grid-template-columns:80px minmax(0,1fr);align-items:end;gap:6px;max-width:540px;margin:8px auto 12px}
+.dc-time-dock{display:grid;grid-template-columns:var(--dock-side) minmax(0,1fr) var(--dock-side);gap:8px;align-items:start;margin-top:calc(-1 * var(--dock-overlap));position:relative}
+.dc-time-shortcuts{display:grid;gap:7px;padding-top:2px}
+.dc-time-shortcuts .dc-btn{font-size:12px}
+.dc-time-form button[aria-pressed=true]{background:var(--accent);border-color:#8fc4f2}
+.dc-time-days{display:flex;flex-direction:column;gap:5px;font-size:12px}
+.dc-time-days input{box-sizing:border-box;width:100%;min-width:0;min-height:40px;padding:8px;color:var(--fg);background:#213049;border:1px solid var(--edge);border-radius:7px;font:16px/1.4 system-ui,sans-serif}
+.dc-time-presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.dc-time-presets .dc-btn{font-size:12px;padding:8px 2px}
+.dc-time-center{padding-top:var(--dock-overlap);text-align:center}
+.dc-time-result{margin:4px 0 8px;overflow-wrap:anywhere;font-size:13px}
+.dc-time-result-label{display:block;color:var(--sub);font-size:12px;margin-bottom:4px}
+.dc-time-error{color:#f6b9a3;font-size:12px;margin:6px 0!important}
+.dc-time-insert{width:100%;background:var(--accent)!important}
+@media(max-width:540px){.dc-calendar-stage{--dock-side:92px;--dock-overlap:30px}}
+@media(max-width:420px){.dc-calendar-stage{--dock-side:82px;--dock-overlap:0px}.dc-time-dock{gap:5px}.dc-time-shortcuts .dc-btn{font-size:11px;padding:9px 2px}.dc-time-result{font-size:12px}.dc-time-center .dc-time-insert{font-size:11px;padding:9px 2px}.dc-time-presets{gap:4px}}
+@media(pointer:coarse){.dc-calendar button{min-height:44px}}
+@media(prefers-reduced-motion:no-preference){.dc-calendar-hand{transition:transform 550ms ease-in-out}}
+@media(max-width:380px){.dc-calendar{padding:10px 4px}}
+`;
+
+const dcClockPoint=(c,r,a)=&gt;({x:c+Math.sin(a*Math.PI/180)*r,y:c-Math.cos(a*Math.PI/180)*r});
+function dcClockSector(c,outer,inner,start,end){
+  const a=dcClockPoint(c,outer,start),b=dcClockPoint(c,outer,end);
+  const d=dcClockPoint(c,inner,start),e=dcClockPoint(c,inner,end);
+  return `M ${a.x} ${a.y} A ${outer} ${outer} 0 0 1 ${b.x} ${b.y} L ${e.x} ${e.y} A ${inner} ${inner} 0 0 0 ${d.x} ${d.y} Z`;
+}
+
+/* Local vector symbols; each phase uses one contrasting ink, without emoji fonts. */
+function ClockPhaseIcon({phase,x,y,size=20,color}){
+  const moon='M20.9 13.2A9 9 0 0 1 10.8 3.1 9 9 0 1 0 20.9 13.2Z';
+  return &lt;svg data-clock-symbol="phase" data-phase-icon={phase} x={x-size/2} y={y-size/2} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke={color} strokeWidth={1.65} strokeLinecap="round" strokeLinejoin="round"&gt;
+    {phase===0&amp;&amp;&lt;&gt;
+      &lt;path d="M3 18H21M6 18A6 6 0 0 1 18 18"/&gt;
+      {[-70,-35,0,35,70].map(angle=&gt;{
+        const a=angle*Math.PI/180;
+        return &lt;line key={angle} data-sunrise-ray={angle}
+          x1={12+Math.sin(a)*8.7} y1={18-Math.cos(a)*8.7}
+          x2={12+Math.sin(a)*11.2} y2={18-Math.cos(a)*11.2}/&gt;;
+      })}
+    &lt;/&gt;}
+    {phase===1&amp;&amp;&lt;&gt;&lt;circle cx="12" cy="12" r="4.5"/&gt;&lt;path d="M12 2V4M12 20V22M2 12H4M20 12H22M4.9 4.9L6.3 6.3M17.7 17.7L19.1 19.1M19.1 4.9L17.7 6.3M6.3 17.7L4.9 19.1"/&gt;&lt;/&gt;}
+    {phase===2&amp;&amp;&lt;&gt;&lt;path d="M3 13H21M6 13A6 6 0 0 1 18 13M5 17H19M8 21H16"/&gt;&lt;/&gt;}
+    {phase===3&amp;&amp;&lt;path d={moon}/&gt;}
+    {phase===4&amp;&amp;&lt;path d="M12 2Q14 10 22 12Q14 14 12 22Q10 14 2 12Q10 10 12 2Z"/&gt;}
+    {phase===5&amp;&amp;&lt;&gt;
+      {[{x:12,y:5,r:3},{x:5,y:11,r:2.2},{x:19,y:11,r:2.2}].map((s,k)=&gt;&lt;path key={k} data-night-star={k}
+        d={`M ${s.x} ${s.y-s.r} Q ${s.x+s.r*.22} ${s.y-s.r*.22} ${s.x+s.r} ${s.y} Q ${s.x+s.r*.22} ${s.y+s.r*.22} ${s.x} ${s.y+s.r} Q ${s.x-s.r*.22} ${s.y+s.r*.22} ${s.x-s.r} ${s.y} Q ${s.x-s.r*.22} ${s.y-s.r*.22} ${s.x} ${s.y-s.r} Z`}
+        fill={color} stroke="none"/&gt;)}
+      &lt;path data-night-horizon="true" d="M3 20H21"/&gt;
+    &lt;/&gt;}
+  &lt;/svg&gt;;
+}
+
+function CalendarClock({date,insert,busy}){
+  const host=useRef(null);
+  const [width,setWidth]=useState(280);
+  const [choice,setChoice]=useState(null);
+  const [dayText,setDayText]=useState('');
+  const days=dayText.trim()===''?NaN:Number(dayText);
+  const target=dcTimeTarget(date,choice,days);
+  const command=dcTimeDraft(date,choice,days);
+  const displayed=target||date;
+  const toggle=value=&gt;setChoice(previous=&gt;previous===value?null:value);
+  const selectDays=value=&gt;{
+    setChoice(previous=&gt;previous==='days'&amp;&amp;days===value?null:'days');
+    setDayText(String(value));
+  };
+  useEffect(()=&gt;{
+    setChoice(null);
+    setDayText('');
+  },[date.year,date.month,date.day,date.minute]);
+  useEffect(()=&gt;{
+    const element=host.current;
+    if(!element)return;
+    const measure=()=&gt;{
+      const measured=element.getBoundingClientRect().width;
+      if(measured&gt;0)setWidth(Math.max(240,Math.min(400,measured)));
+    };
+    measure();
+    if(typeof ResizeObserver==='undefined')return;
+    const observer=new ResizeObserver(measure);
+    observer.observe(element);
+    return ()=&gt;observer.disconnect();
+  },[]);
+  const c=width/2,R=c-10,inside=R*.60,monthInside=R*.70,dayInside=inside*.27;
+  const summary=`時の羅針盤。現在：王国歴${date.year}年 ${date.label}。${target?'針は選択先のプレビュー：王国歴'+target.year+'年 '+target.label:'針は現在日時を表示'}`;
+  return &lt;section className="dc-calendar" aria-label="時の羅針盤"&gt;
+    &lt;h3 className="dc-calendar-title"&gt;時の羅針盤&lt;/h3&gt;
+    &lt;div className="dc-calendar-year"&gt;王国歴{date.year}年&lt;/div&gt;
+    &lt;p className="dc-calendar-now"&gt;現在：{date.label}&lt;/p&gt;
+    &lt;div className="dc-time-form"&gt;
+      &lt;div className="dc-time-daybar"&gt;
+        &lt;label className="dc-time-days"&gt;日数を進める
+          &lt;input type="number" min="1" max="99999" step="1" value={dayText}
+            onChange={event=&gt;{setDayText(event.target.value);setChoice(event.target.value.trim()===''?null:'days')}}/&gt;
+        &lt;/label&gt;
+        &lt;div className="dc-time-presets" aria-label="経過させる日数の候補"&gt;
+          {[1,7,30,100].map(value=&gt;&lt;button key={value} type="button" className="dc-btn" aria-pressed={choice==='days'&amp;&amp;days===value} onClick={()=&gt;selectDays(value)}&gt;{value}日&lt;/button&gt;)}
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div className="dc-calendar-legend"&gt;
+        &lt;span&gt;&lt;i className="dc-calendar-key dc-calendar-key-day" aria-hidden="true"/&gt;短針：１日&lt;/span&gt;
+        &lt;span&gt;&lt;i className="dc-calendar-key" aria-hidden="true"/&gt;長針：１年&lt;/span&gt;
+      &lt;/div&gt;
+    &lt;div className="dc-calendar-workspace dc-calendar-stage"&gt;
+    &lt;div className="dc-calendar-dial" ref={host}&gt;
+      &lt;svg className="dc-calendar-svg" viewBox={`0 0 ${width} ${width}`} width={width} height={width} role="img" aria-label={summary}&gt;
+        &lt;title&gt;{summary}&lt;/title&gt;
+        &lt;desc&gt;外側は芽吹き・花咲き・夏空・実り・紅葉・深雪の六つの月。内側は目覚めから静夜までの六つの刻。短針は一日、長針は一年で一周します。各刻の中央の区切りが前半と後半の境界です。&lt;/desc&gt;
+        {DC_MONTHS.map((name,k)=&gt;{
+          const middle=k*60+30,a=dcClockPoint(c,dayInside,middle),b=dcClockPoint(c,inside,middle);
+          const mark=dcClockPoint(c,R-8,middle);
+          return &lt;g key={name}&gt;
+            &lt;path data-month-band={k} data-current={displayed.month===k} opacity={displayed.month===k?1:.84} d={dcClockSector(c,R-1,monthInside,k*60+.35,(k+1)*60-.35)} fill={DC_MONTH_COLORS[k]}/&gt;
+            &lt;path data-phase-band={k} data-current={displayed.phase===k} opacity={displayed.phase===k?1:.84} d={dcClockSector(c,inside,dayInside,k*60+.45,(k+1)*60-.45)} fill={DC_PHASE_COLORS[k]}/&gt;
+            &lt;line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="var(--clock-bg)" strokeWidth={1} opacity={.4}/&gt;
+            {width&lt;380&amp;&amp;&lt;circle cx={mark.x} cy={mark.y} r={2.1} fill={DC_MONTH_INK[k]} opacity={.65}/&gt;}
+          &lt;/g&gt;;
+        })}
+        &lt;circle cx={c} cy={c} r={dayInside} fill="var(--clock-bg)" stroke="var(--clock-edge)" strokeWidth={1}/&gt;
+        {[R,monthInside,inside].map(r=&gt;&lt;circle key={r} cx={c} cy={c} r={r} fill="none" stroke="var(--clock-edge)" strokeWidth={1}/&gt;)}
+        {Array.from({length:180},(_,k)=&gt;{
+          const big=k%30===0,mid=k%5===0,a=dcClockPoint(c,R-1,k*2),b=dcClockPoint(c,R-(big?13:mid?7:3),k*2);
+          return &lt;line key={k} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="var(--clock-fg)" opacity={big?.65:.32} strokeWidth={big?1.5:1}/&gt;;
+        })}
+        {Array.from({length:12},(_,k)=&gt;{
+          const a=dcClockPoint(c,inside,k*30),b=dcClockPoint(c,inside-(k%2===0?11:6),k*30);
+          return &lt;line key={k} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="var(--clock-edge)" strokeWidth={1}/&gt;;
+        })}
+        {DC_MONTHS.map((name,k)=&gt;{
+          const a=dcClockPoint(c,monthInside,k*60),b=dcClockPoint(c,R-13,k*60);
+          return &lt;line key={name} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="var(--clock-edge)" strokeWidth={1}/&gt;;
+        })}
+        &lt;g data-hand="year" className="dc-calendar-hand" style={{transformOrigin:`${c}px ${c}px`,transform:`rotate(${displayed.yearAngle}deg)`}}&gt;
+          &lt;path d={`M ${c-1.5} ${c+13} L ${c-1.5} ${c-R+23} L ${c} ${c-R+10} L ${c+1.5} ${c-R+23} L ${c+1.5} ${c+13} Z`} fill="#e2bd72"/&gt;
+          &lt;circle cx={c} cy={c-R+6} r={4} fill="#e2bd72" stroke="var(--clock-bg)" strokeWidth={2}/&gt;
+        &lt;/g&gt;
+        &lt;g data-hand="day" className="dc-calendar-hand" style={{transformOrigin:`${c}px ${c}px`,transform:`rotate(${displayed.dayAngle}deg)`}}&gt;
+          &lt;path d={`M ${c-4} ${c+10} L ${c-3} ${c-inside+25} L ${c} ${c-inside+12} L ${c+3} ${c-inside+25} L ${c+4} ${c+10} Z`} fill="#8fc4f2"/&gt;
+          &lt;circle cx={c} cy={c-inside+3} r={4} fill="#8fc4f2" stroke="var(--clock-bg)" strokeWidth={2}/&gt;
+        &lt;/g&gt;
+        &lt;circle cx={c} cy={c} r={5} fill="var(--clock-fg)"/&gt;
+        {DC_MONTHS.map((name,k)=&gt;{
+          const mr=width&gt;=380?monthInside+(R-monthInside)*.40:(R+monthInside)/2;
+          const mp=dcClockPoint(c,mr,k*60+30),dp=dcClockPoint(c,inside*.73,k*60+30);
+          const ms=dcClockPoint(c,R-(R-monthInside)*.18,k*60+30),ps=dcClockPoint(c,inside*.43,k*60+30);
+          return &lt;g key={name}&gt;
+            &lt;text data-clock-label="month" x={mp.x} y={mp.y} fill={DC_MONTH_INK[k]} fontSize={width&lt;380?12:14}&gt;{name}&lt;/text&gt;
+            &lt;text data-clock-label="phase" x={dp.x} y={dp.y} fill={DC_PHASE_INK[k]} fontSize={width&lt;380?12:14}&gt;{DC_PHASES[k]}&lt;/text&gt;
+            {width&gt;=380&amp;&amp;&lt;&gt;
+              &lt;text data-clock-symbol="month" x={ms.x} y={ms.y} fill={DC_MONTH_INK[k]} fontSize={18} aria-hidden="true"&gt;{DC_MONTH_SYMBOLS[k]}&lt;/text&gt;
+              &lt;ClockPhaseIcon phase={k} x={ps.x} y={ps.y} size={20} color={DC_PHASE_INK[k]}/&gt;
+            &lt;/&gt;}
+          &lt;/g&gt;;
+        })}
+      &lt;/svg&gt;
+    &lt;/div&gt;
+    &lt;div className="dc-time-dock"&gt;
+      &lt;div className="dc-time-shortcuts dc-time-shortcuts-left" aria-label="短い期間を進める"&gt;
+        {[
+          ['nextphase','次の刻へ'],['halfday','半日進める']
+        ].map(([value,text])=&gt;&lt;button key={value} type="button" className="dc-btn" aria-pressed={choice===value} onClick={()=&gt;toggle(value)}&gt;{text}&lt;/button&gt;)}
+      &lt;/div&gt;
+      &lt;div className="dc-time-center"&gt;
+        &lt;div className="dc-time-result" aria-live="polite"&gt;
+          &lt;span className="dc-time-result-label"&gt;指定先&lt;/span&gt;
+          {target?`王国歴${target.year}年 ${target.label}`:choice===null?'時間送りは未選択です':'期間を確認してください'}
+        &lt;/div&gt;
+        &lt;button type="button" className="dc-btn dc-time-insert" disabled={busy||!command} onClick={()=&gt;insert(command)}&gt;下書きに入れる&lt;/button&gt;
+        &lt;p className="dc-calendar-preview" aria-live="polite"&gt;{target?'時間送り先を表示中':'現在日時を表示中'}&lt;/p&gt;
+      &lt;/div&gt;
+      &lt;div className="dc-time-shortcuts dc-time-shortcuts-right" aria-label="朝と夜へ進める"&gt;
+        {[
+          ['morning','次の朝へ'],['night','次の夜へ']
+        ].map(([value,text])=&gt;&lt;button key={value} type="button" className="dc-btn" aria-pressed={choice===value} onClick={()=&gt;toggle(value)}&gt;{text}&lt;/button&gt;)}
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;/div&gt;
+    {choice!==null&amp;&amp;!target&amp;&amp;&lt;p className="dc-time-error" role="alert"&gt;日数は1〜99,999の整数で指定してください。暦の上限を超える期間は選べません。&lt;/p&gt;}
+    &lt;/div&gt;
+  &lt;/section&gt;;
+}
+
+function TimeCompass({when}) {
+  const date = dcCalendar(when);
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState('');
+  const inserting = useRef(false);
+
+  async function insertDraft(command) {
+    if (inserting.current || !command) return;
+    inserting.current = true;
+    setBusy(true);
+    setStatus('');
+    try {
+      if (typeof pinx === 'undefined' || typeof pinx.chat?.insertText !== 'function') {
+        setStatus('チャットの入力欄がある画面でお試しください。');
+        return;
+      }
+      const result = await pinx.chat.insertText(command);
+      setStatus(result?.ok ? '下書きに入れました。' : '下書きに入れられませんでした。入力できる状態で再度お試しください。');
+    } catch {
+      setStatus('下書きに入れられませんでした。入力できる状態で再度お試しください。');
+    } finally {
+      inserting.current = false;
+      setBusy(false);
+    }
+  }
+
+  return &lt;div className="tc-widget"&gt;
+    &lt;style&gt;{DC_CLOCK_CSS}&lt;/style&gt;
+    {date ? &lt;CalendarClock date={date} insert={insertDraft} busy={busy} /&gt; :
+      &lt;section className="dc-calendar" aria-label="時の羅針盤"&gt;
+        &lt;h3 className="dc-calendar-title"&gt;時の羅針盤&lt;/h3&gt;
+        &lt;p className="dc-calendar-now"&gt;作中の現在日時を確認できません。&lt;/p&gt;
+      &lt;/section&gt;}
+    &lt;p className="tc-widget-status" role="status"&gt;{status}&lt;/p&gt;
+  &lt;/div&gt;;
+}</code></pre>
+  <p>「ウィジェット → コード」へ貼ります。TimeCompass がタグの when を読み込み、時計と下書きボタンを表示します。時計を開いた状態で表示する単体版です。</p>
+<p>別のウィジェットに取り込む場合は、既存の見た目と干渉しないようクラス名・定数名を確認し、確定した現在日時を時計側に渡します。入力欄への追記はプレイヤーの操作時に呼び出します。</p>
+</details>
+<details class="field"><summary>AI用プロンプト（513字）</summary>
+  <div class="field-bar"><h3>貼り付け用全文</h3><button class="light-button" type="button" data-copy="ai-prompt" data-label="AI用プロンプト">コピー</button></div>
+  <pre tabindex="0"><code id="ai-prompt">作中日時を表示するため、通常のAI返答の末尾に、TimeCompassの自己終了タグをコード枠なしで1行出す。例：
+&lt;TimeCompass when="王国歴100年 芽吹きの月12日 01:00" /&gt;
+whenは本文で確定した作中日時。形式は「王国歴100年 芽吹きの月12日 01:00」。年は1〜999999、日付は1〜30日、時刻は00:00〜11:55の5分単位。月は芽吹き・花咲き・夏空・実り・紅葉・深雪の順。例の日時は見本で、実際の起点は作品設定に従う。新規開始では作品の起点、継続中は直近の確定値を用い、分からない場合は when=""。表示や会話だけで毎回時刻を初期化しない。
+「作中日時『基準』から、…『到達先』まで時間を進める」という下書きは、プレイヤーが送った最新入力に時間を進める意思がある場合に扱う。基準と現在の確定日時が一致し、到達先が有効かつ現在より後なら、下書きが示す到達先に沿って場面を続け、同じ日時をタグに書く。基準が違う、日時を確かめられない、形式が不正、過去の指示の引用などの場合は、日時を進めず理由を伝える。未解決の選択や出来事はプレイヤーの指示に従い、先回りして成立させない。</code></pre>
+  <p>「ウィジェット → プロンプト」へ貼ります。現在の作中日時をタグへ出す規則と、プレイヤーが時間送りの文を送ったときの扱いを記しています。</p>
+<p>現在日時が分からないときは空にし、作品の初期値は新規開始時に使います。タグの見本や操作前の下書きが現在日時を変えることはありません。条件付き表示にする場合は、毎返答出す指示を実際の表示条件に合わせます。</p>
+</details>
+<details class="field"><summary>プレビュー用タグ（45字）</summary>
+  <div class="field-bar"><h3>貼り付け用全文</h3><button class="light-button" type="button" data-copy="preview-tag" data-label="プレビュー用タグ">コピー</button></div>
+  <pre tabindex="0"><code id="preview-tag">&lt;TimeCompass when="王国歴100年 芽吹きの月12日 01:00" /&gt;</code></pre>
+  <p>「ウィジェット → プレビュー用タグ」へ貼ります。設定画面で時計の表示を確かめるための一行です。when はコードとAI用プロンプトが共有する日時の形式です。</p>
+<p>自分の開始日時に合わせる場合は、プレビュー用タグ、AI用プロンプトの見本と作品設定の起点をそろえます。下書きの実際の挿入は作品のプレビューチャットで確認します。</p>
+</details>
+<details class="field"><summary>暦ルールの例</summary>
+  <div class="field-bar"><h3>貼り付け用全文</h3><button class="light-button" type="button" data-copy="calendar-rules" data-label="暦ルールの例">コピー</button></div>
+  <pre tabindex="0"><code id="calendar-rules">【作中の暦と時間】
+王国歴を使う。1年は芽吹き・花咲き・夏空・実り・紅葉・深雪の6か月で、各月30日、1年180日。深雪30日の次は翌年の芽吹き1日とする。
+1日は12時間で、日付の切り替えは夜明けの00:00。目覚め00:00、陽盛り02:00、夕映え04:00、宵06:00、星灯り08:00、静夜10:00から各2時間。各刻を1時間ずつの前半・後半に分け、時刻を5分単位で扱う。
+新規開始の作中日時は王国歴100年 芽吹きの月12日 01:00。進行中のチャットでは直近の確定日時を引き継ぐ。「時の羅針盤」の下書きが送られ、基準と現在が一致して時間を進めた場合は、到達日時に本文の時刻と状況表示をそろえる。</code></pre>
+  <p>ストーリー設定・情報の暦に関する節に組み込むか、必要な場面で読まれるテキストロアとして使います。既存の暦があれば、設定の重複や矛盾を整理してから取り込みます。</p>
+<p>例の初期日時は変更できます。月の日数・1日の長さ・月や刻の名前を変える場合は、下の「暦を変える」を参照してください。</p>
+</details>
+  </section>
+  <section class="body-section" aria-labelledby="adapt">
+    <h2 id="adapt">変更するとき・うまく動かないとき</h2>
+    <h3>暦を変える</h3><p>月名と日数、刻の長さを見直すときは、コードの月名・刻名の表と日時の解析、日数加算と表示の目盛りを一緒に変えます。タグ、AI用プロンプト、作中の暦ルールも同じ定義にそろえます。</p>
+<h3>日時が出ない</h3><p>関数名の一致、タグが自己終了形か、when の形式と月名を確認します。「1日目 12:00」のような別形式や空欄では、現在日時を確認できないと表示します。</p>
+<h3>本文の日時が合わない</h3><p>基準日時・送信した到達日時・AIの次のタグ・本文を見比べます。過去の下書きの基準日時が今の場面と異なる場合は、現在日時が合う羅針盤から作り直します。</p>
+  </section>
+  <section class="body-section" aria-labelledby="checks">
+    <h2 id="checks">動作確認と利用について</h2>
+    <p>ブラウザデモは、時計の表示・日付計算・下書きの追記を確認するものです。AIによるシーンの進行や、次のタグへの引き継ぎは、自分の作品のプレビューチャットで確認してください。</p>
+<p>試す例。芽吹き12日 01:00から「100日」で実り22日 01:00、「次の朝へ」で芽吹き13日 00:00を指定します。短い会話を挟んでも確定日時が保持され、送信前の日時が変わらないかを見ます。</p>
+    <p>公開版 v1.0。『今夜、私が頂く冒険者は⋯』用の「時の羅針盤」を、単独で使える作例にまとめたものです。</p>
+<p>コードとプロンプトは、ご自身の作品へ組み込んだり改変したり、ウィジェット開発の参考としてAIに読ませたりできます。作品紹介などでこのページをご紹介いただけると嬉しいです。紹介やリンクは任意です。</p>
+  </section>
+  <footer><a href="../">ウィジェット相談室トップへ戻る</a></footer>
+</main>
+<p id="copy-status" class="copy-status" role="status"></p>
+</body>
+</html>
