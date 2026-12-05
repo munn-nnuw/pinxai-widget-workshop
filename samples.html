@@ -86,6 +86,8 @@
     .copy-fallback { font: inherit; resize: vertical; }
     .references { padding-left: 1.4rem; margin: 0 0 .75rem; }
     .references li + li { margin-top: .6rem; }
+    .sample-credit { color: var(--muted); font-size: .9rem; }
+    footer { margin-top: 1.7rem; padding-top: .85rem; border-top: 1px solid var(--line); font-size: .9rem; }
   </style>
 </head>
 <body>
@@ -722,6 +724,7 @@ AIが回答時にサンプルを参照する利用（可／不可／条件付き
       <details class="sample" id="draft-batch">
         <summary><strong>複数の操作をまとめて入力する</strong><span class="description">選んだ操作を見直し、順番どおりにまとめて下書きへ入れる。</span></summary>
         <div class="sample-body">
+          <p class="sample-credit">設計協力　Rinさん</p>
           <dl>
             <dt>使いどころ</dt><dd>何をするか一つずつ選び、まとめて送る前に順番を確認したいとき。</dd>
             <dt>試し方</dt><dd>二つ選んで一覧を確認し、「まとめて入力欄に入れる」を押します。選んだ順に別の行へ入り、送信前に編集できます。</dd>
@@ -1458,6 +1461,7 @@ AIが回答時にサンプルを参照する利用（可／不可／条件付き
       </ul>
       <a href="https://raw.githubusercontent.com/munn-nnuw/widget-reference/refs/heads/main/index.txt">GitHubの公開資料索引</a>
     </section>
+    <footer><a href="./#about">管理人について</a></footer>
   </main>
   <script>
     function openLinkedSample() {
