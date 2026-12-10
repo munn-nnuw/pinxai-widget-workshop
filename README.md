@@ -1,6 +1,6 @@
 # Pinxai ウィジェット相談室
 
-[配布ページ](https://munn-nnuw.github.io/pinxai-widget-workshop/)を開き、「最新版をコピー」から新しいAIチャットに開始プロンプトを貼り付けてください。
+[配布ページ](https://pinxai-widget-workshop.vercel.app/)を開き、「最新版をコピー」から新しいAIチャットに開始プロンプトを貼り付けてください。
 
 ## 配布版を更新する
 
